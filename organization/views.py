@@ -26,27 +26,36 @@ class CreateOrganization(generics.CreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+    def get_object(self):
+        obj = super().get_object()
+        if obj.created_by != self.request.user:
+            raise PermissionDenied("You are not allowed to access this organization.")
+        return obj
+    def delete(self, *args, **kwargs):
+        self.is_deleted = True
+        self.save()
 
 class CreateDepartment(generics.CreateAPIView):
     queryset = department.objects.all()
     serializer_class = departmentSerializer
     permission_classes = [IsAuthenticated]
 
-    def perform_create(self, serializer):
+    def create(self, serializer):
         user = self.request.user
 
         try:
-            # Get the user's active membership
+
             member = OrganizationMember.objects.get(user=user, is_active=True)
+        
         except OrganizationMember.DoesNotExist:
+            
             raise PermissionDenied("You are not part of any active organization.")
 
         serializer.save(
             organization=member.organization,
-            created_by=user  # optional: if your model supports it
+            created_by=user  
         )
 
-# @api_view(['POST'])
 class createDepartmentHead(generics.CreateAPIView):
     serializer_class = OrganizationMemberSerializer
     permission_classes = [IsAuthenticated]
@@ -58,12 +67,12 @@ class createDepartmentHead(generics.CreateAPIView):
             member = OrganizationMember.objects.get(
                 user=user,
                 is_active=True,
-                role='MANAGER'  # Or 'ADMIN'
+                role='MANAGER' 
             )
         except OrganizationMember.DoesNotExist:
             raise PermissionDenied("You're not a manager in any organization.")
 
-        # Validate and save the serializer
+       
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
@@ -72,7 +81,7 @@ class createDepartmentHead(generics.CreateAPIView):
             role='DEPARTMENT_HEAD'
         )
 
-        # Create token for department head
+      
         join_token = Token.objects.create(
             created_by=user,
             organization=member.organization,
@@ -80,7 +89,7 @@ class createDepartmentHead(generics.CreateAPIView):
             department=new_member.department
         )
 
-        # Return both the member info and token
+       
         response_data = serializer.data
         response_data['join_token'] = join_token.token
 
@@ -101,7 +110,7 @@ class createEmployee(generics.CreateAPIView):
                 role='DEPARTMENT_HEAD'
             )
 
-# Let the user specify department in request (e.g., "Finance")
+
             target_dept = request.data.get("department")
 
             member = members.filter(department=target_dept).first()

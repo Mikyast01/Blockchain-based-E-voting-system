@@ -19,6 +19,7 @@ class Organization(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     created_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='organizations', editable=False)
     is_active = models.BooleanField(default=True)
+    is_deleted = models.BooleanField(default=False)
 
 class department(models.Model):
     name = models.CharField(max_length=100)

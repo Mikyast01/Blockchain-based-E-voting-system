@@ -19,7 +19,7 @@ class Election(models.Model):
 
 
 class candidate(models.Model):
-    user = models.ForeignKey('accounts.User', on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
     election = models.ForeignKey(Election, on_delete=models.CASCADE)
     bio = models.TextField(blank=True)
     photo = models.ImageField(upload_to='candidates/photos/', null=True, blank=True)

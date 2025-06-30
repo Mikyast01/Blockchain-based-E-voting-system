@@ -22,5 +22,7 @@ urlpatterns = [
     path('api/verification/', include('verification.urls')),
     path('api/accounts/', include('accounts.urls')),
     path('api/organization/', include('organization.urls')),
+    path('api/elections/', include('elections.urls')),
+    path('api/voting/', include('voting.urls')),
 
 ]
