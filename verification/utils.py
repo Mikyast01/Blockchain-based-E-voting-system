@@ -1,43 +1,63 @@
-# # utils/ocr_utils.py
+import pytesseract
+from PIL import Image
+import cv2
+from pyzbar.pyzbar import decode
+from deepface import DeepFace
+import re
 
-# import pytesseract
-# from PIL import Image
-# import re
-# from datetime import datetime
+def extract_text(image_path):
+    img = Image.open(image_path)
+    return pytesseract.image_to_string(img)
 
-# def extract_verification_data(image_path):
-#     text = pytesseract.image_to_string(Image.open(image_path))
-#     result = {
-#         "ocr_raw_text": text,
-#     }
+def decode_qr(image_path):
+    img = cv2.imread(image_path)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    qr_data = decode(gray)
+    for obj in qr_data:
+        return obj.data.decode('utf-8')
+    return ""
 
-#     # Full Name
-#     name_match = re.search(r"Surname\s+.*?\n([A-Za-z ]+)", text)
-#     if name_match:
-#         result['full_name'] = name_match.group(1).strip()
+def match_faces(img1_path, img2_path):
+    try:
+        result = DeepFace.verify(img1_path, img2_path)
+        return result['verified']
+    except:
+        return False
 
-#     # FCN
-#     fcn_match = re.search(r'FCN\s+(\d{6,})', text)
-#     if fcn_match:
-#         result['id_number'] = fcn_match.group(1)
+def extract_phone(qr_string):
+    match = re.search(r'\+251[0-9 ]{8,}', qr_string)
+    return match.group(0) if match else ''
 
-#     # DOB (Gregorian)
-#     dob_match = re.search(r'Date of Birth\s+.*?\n(?:\d{2}/\S{3}/\d{4})\s+(\d{2}/\S{3}/\d{4})', text)
-#     if dob_match:
-#         try:
-#             result['dob'] = datetime.strptime(dob_match.group(1), "%d/%b/%Y").date()
-#         except:
-#             pass
+def extract_address(qr_string):
+    for city in ['Addis Ababa', 'Adama', 'Bahir Dar', 'Dire Dawa', 'Gondar']:
+        if city in qr_string:
+            return city
+    return 'Unknown'
 
-#     # Gender
-#     gender_match = re.search(r'SEX\s+.*?\n([A-Za-z]+)', text)
-#     if gender_match:
-#         g = gender_match.group(1).lower()
-#         result['gender'] = 'M' if g == 'Male' else 'F' if g == 'Female' else 'O'
+def parse_ocr_fields(text):
+    data = {
+        "full_name": "",
+        "sex": "",
+        "birth_date": "",
+        "id_number": "",
+        "issue_date": "",
+        "expiry_date": ""
+    }
 
-#     # Nationality
-#     nationality_match = re.search(r'Country of Citizenship.*?\n([A-Z]{2})', text)
-#     if nationality_match:
-#         result['nationality'] = nationality_match.group(1)
+    # English & Amharic keywords
+    lines = text.split('\n')
+    for line in lines:
+        if 'Name' in line or 'ስም' in line:
+            data["full_name"] = line.split(':')[-1].strip()
+        elif 'Sex' in line or 'ፆታ' in line:
+            data["sex"] = line.split(':')[-1].strip()
+        elif 'Date of Birth' in line or 'ቀን' in line:
+            data["birth_date"] = line.split(':')[-1].strip()
+        elif 'ID' in line:
+            data["id_number"] = line.split(':')[-1].strip()
+        elif 'Issue' in line or 'የተሰጠበት' in line:
+            data["issue_date"] = line.split(':')[-1].strip()
+        elif 'Expiry' in line or 'የሚያበቃበት' in line:
+            data["expiry_date"] = line.split(':')[-1].strip()
 
-#     return result
+    return data

@@ -9,6 +9,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'username', 'email', 'password', 'user_type', 'fayda_id', 'phone_number')
+        read_only_fields = ('id', 'is_verified', 'is_deleted', 'is_baned')
 
     def create(self, validated_data):
         user = User.objects.create_user(
@@ -18,6 +19,23 @@ class UserSerializer(serializers.ModelSerializer):
             password=validated_data['password'],
         )
         return user
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id', 'username', 'email', 'user_type', 'fayda_id', 'phone_number', 'is_verified','is_deleted','is_baned', 'password')
+        read_only_fields = ('id', 'is_verified')
+
+    def create(self, validated_data):
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            phone_number=validated_data.get('phone_number'),
+            email=validated_data.get('email'),
+            password=validated_data['password'],
+            user_type=validated_data.get('user_type', 'USER'),
+        )
+        return user 
+
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
     @classmethod

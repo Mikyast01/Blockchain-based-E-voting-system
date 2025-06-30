@@ -8,9 +8,7 @@ class VoteSerializer(serializers.ModelSerializer):
         fields = ['id', 'election', 'user', 'voted_at', 'confirmation_sent']
         read_only_fields = ['id', 'voted_at']
     
-    def create(self, validated_data):
-        # Custom logic can be added here if needed
-        return super().create(validated_data)
+
     
 class ElectionSerializer(serializers.ModelSerializer):
     class Meta:

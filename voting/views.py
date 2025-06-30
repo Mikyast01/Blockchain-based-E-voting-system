@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.utils.timezone import now
 from elections.models import Election, candidate
 from rest_framework import generics
 from elections.serializers import ElectionSerializer, candidateSerializer
@@ -8,9 +9,8 @@ from rest_framework.response import Response
 
 
 class votingView(generics.ListCreateAPIView):
-    queryset = Election.objects.all()
     serializer_class = ElectionSerializer
-
+    queryset=Election.objects.filter(start_time__gte=now())
     
 class candidateView(generics.ListCreateAPIView):
     queryset = candidate.objects.all()

@@ -1,7 +1,7 @@
 from django.contrib import admin
-from .models import Verification
+from .models import KYCProfile
 
-admin.site.register(Verification)
+admin.site.register(KYCProfile)
 
 
 # Register your models here.

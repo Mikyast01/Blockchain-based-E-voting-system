@@ -24,8 +24,16 @@ class CreateOrganization(generics.CreateAPIView):
     serializer_class = OrganizationSerializer
     permission_classes = [IsAuthenticated]
 
-    def create(self, serializer):
+    def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+    def get_object(self):
+        obj = super().get_object()
+        if obj.created_by != self.request.user:
+            raise PermissionDenied("You are not allowed to access this organization.")
+        return obj
+    def delete(self, *args, **kwargs):
+        self.is_deleted = True
+        self.save()
 
 class CreateDepartment(generics.CreateAPIView):
     queryset = department.objects.all()
@@ -45,7 +53,7 @@ class CreateDepartment(generics.CreateAPIView):
 
         serializer.save(
             organization=member.organization,
-            created_by=user  # optional: if your model supports it
+            created_by=user  
         )
 
 class createDepartmentHead(generics.CreateAPIView):
