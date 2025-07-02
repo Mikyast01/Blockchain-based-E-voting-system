@@ -12,6 +12,7 @@ from .serializers import MyTokenObtainPairSerializer
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.auth import get_user_model
+from rest_framework import generics, permissions, status
 
 User = get_user_model()
 
@@ -24,12 +25,26 @@ class RegisterUserView(generics.CreateAPIView):
     
     queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_classes = [permissions.AllowAny]
 
+
+   
+    
+class UpdateUserView(generics.UpdateAPIView):
+    serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticated]
 
     def get_object(self):
         return self.request.user
-    
-    
+
+    def put(self, request, *args, **kwargs):
+        user = self.get_object()
+        serializer = self.get_serializer(user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "Account updated successfully"})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+   
     def put(self, request):
         user = self.get_object()
         serializer = UserSerializer(user, data=request.data, partial=True)
@@ -39,6 +54,13 @@ class RegisterUserView(generics.CreateAPIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 class MyLoginView(TokenObtainPairView):
     serializer_class = MyTokenObtainPairSerializer
+    permission_classes = [permissions.AllowAny]
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        # response.data contains the tokens
+        # print("Access Token:", response.data.get("access"))
+        # print("Refresh Token:", response.data.get("refresh"))
+        return response
 
 class agent(generics.ListAPIView):
     queryset = User.objects.all()

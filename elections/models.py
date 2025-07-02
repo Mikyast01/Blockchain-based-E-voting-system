@@ -16,7 +16,7 @@ class Election(models.Model):
     end_time = models.DateTimeField()
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
-
+    contract_address = models.CharField(max_length=255, null=True, blank=True)
 
 class candidate(models.Model):
     name = models.CharField(max_length=255)

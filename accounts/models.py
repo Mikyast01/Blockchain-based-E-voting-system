@@ -14,6 +14,7 @@ class User(AbstractUser):
     fayda_id = models.CharField(max_length=20, unique=True, null=True, blank=True)
     phone_number = models.CharField(max_length=15, unique=True, null=True, blank=True)
     email = models.EmailField(unique=True, null=True, blank=True)
+    wallet_address = models.CharField(max_length=42,  null=True, blank=True)
     is_baned = models.BooleanField(default=False)
     is_deleted = models.BooleanField(default=False)
     is_verified = models.BooleanField(default=False)
