@@ -86,7 +86,7 @@ WSGI_APPLICATION = 'evoting.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'evoting',
+        'NAME': 'evotingg',
         'HOST': 'localhost',
         'USER': 'postgres',
         'PASSWORD': '123'
@@ -139,7 +139,8 @@ AUTH_USER_MODEL = 'accounts.User'  # Custom user model
 REST_FRAMEWORK = {
     'COERCE_DECIMAL_TO_STRING': False,
     'DEFAULT_AUTHENTICATION_CLASSES': (
-    'rest_framework.authentication.TokenAuthentication',  # or JWT if you use that
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        # other authentication classes if any
     ),
 'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',
